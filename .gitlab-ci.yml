@@ -23,3 +23,20 @@ release:
     GIT_DEPTH: "0"
   script:
     - goreleaser release --clean --config .goreleaser.gitlab.yaml
+
+trigger-homebrew:
+  stage: release
+  image: curlimages/curl:latest
+  needs: ["release"]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v/ && $TAP_PIPELINE_TOKEN'
+  script:
+    - |
+      V="${CI_COMMIT_TAG#v}"
+      ASSETS="Download-scanner_${V}_darwin_amd64.tar.gz,Download-scanner_${V}_darwin_arm64.tar.gz"
+      curl --fail --silent --show-error \
+        --request POST \
+        --header "Authorization: Bearer $TAP_PIPELINE_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data "{\"ref\":\"main\",\"variables\":[{\"key\":\"FORMULA\",\"value\":\"download-inbox-cleaner\"},{\"key\":\"VERSION\",\"value\":\"${V}\"},{\"key\":\"PROJECT_ID\",\"value\":\"$CI_PROJECT_ID\"},{\"key\":\"PACKAGE\",\"value\":\"download-inbox-cleaner\"},{\"key\":\"ASSETS\",\"value\":\"${ASSETS}\"}]}" \
+        "https://gitlab.com/api/v4/projects/90251843/pipeline"
