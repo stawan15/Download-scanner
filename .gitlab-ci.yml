@@ -2,6 +2,7 @@ image: golang:1.26
 
 stages:
   - test
+  - release
 
 test:
   stage: test
@@ -10,3 +11,15 @@ test:
     - go vet ./...
     - go test -race ./...
     - go build ./...
+
+release:
+  stage: release
+  image:
+    name: goreleaser/goreleaser:latest
+    entrypoint: [""]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v/ && $GITLAB_TOKEN'
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - goreleaser release --clean --config .goreleaser.gitlab.yaml

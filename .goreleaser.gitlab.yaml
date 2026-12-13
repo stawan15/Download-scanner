@@ -1,0 +1,30 @@
+gitlab_urls:
+  api: https://gitlab.com/api/v4
+  download: https://gitlab.com
+  use_package_registry: true
+
+release:
+  gitlab:
+    owner: sutipojr
+    name: Download-scanner
+
+version: 2
+
+before:
+  hooks:
+    - go test ./...
+
+builds:
+  - id: cleaner
+    main: .
+    binary: cleaner
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    goos: [darwin]
+    goarch: [arm64, amd64]
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
