@@ -1,3 +1,5 @@
+> **Read-only mirror:** Development happens on [GitLab](https://gitlab.com/sutipojr/Download-scanner). This GitHub repository is mirrored automatically; please open issues and merge requests on GitLab.
+
 # Download Inbox Cleaner
 
 A cautious, open-source macOS TUI and CLI for reviewing, sorting, and safely organizing Downloads. It never deletes files automatically and requires explicit confirmation before moving anything.
